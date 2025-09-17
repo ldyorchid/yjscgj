@@ -1,0 +1,835 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>首页-教学成果奖</title>
+    <meta name="pageType" content="2">
+    
+    <link rel="stylesheet" href="./swiper/swiper.min.css">
+ 
+    <script src="./swiper/swiper.min.js"></script>
+    <!-- 引入 Vue 2 核心文件 -->
+    <script src="./js/vue.min.js"></script>
+    <!-- 引入 Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- 引入 Font Awesome 图标库 -->
+    <link href="https://cdn.jsdelivr.net/npm/font-awesome@4.7.0/css/font-awesome.min.css" rel="stylesheet">
+    <!-- 配置 Tailwind CSS -->
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        aqnuBlue: '#0b6cb8',
+                        aqnuDarkBlue: '#0d5a96',
+                        aqnuLightBlue: '#e3f2fd',
+                        aqnuRed: '#f44336',
+                        aqnuGray: '#f5f5f5',
+                    },
+                }
+            }
+        }
+    </script>
+ 
+    <style type="text/tailwindcss">
+        @layer utilities {
+            .aqnu-section {
+                @apply py-8 px-4 md:px-0;
+            }
+            .aqnu-title {
+                @apply text-xl md:text-2xl font-bold text-aqnuBlue mb-6 pb-2 border-b-2 border-aqnuBlue flex items-center;
+            }
+            .stat-card {
+                @apply bg-white rounded-lg shadow-md p-5 transition-all duration-300 hover:shadow-lg;
+            }
+            .stat-number {
+                @apply text-2xl md:text-3xl font-bold text-aqnuBlue mb-2;
+            }
+            .stat-label {
+                @apply text-sm text-gray-600;
+            }
+        }
+    </style>
+    <style>
+      
+        body {
+            font-family: "Microsoft YaHei", Arial, sans-serif;
+            margin: 0;
+            padding: 0;
+        }
+        #app {
+            max-width: 100%;
+            overflow: scroll;
+        }
+        .tab1 {
+            background-color: rgb(243, 243, 243);
+            width: 1200px;
+        }
+        .tab-card {
+            width: 380px;
+            height: 400px;
+            background-color: #FFF;
+            box-shadow: 0 4px 8px rgba(0, 0, 0, 0.1);
+            overflow: hidden;
+            margin: 0 10px 20px;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            border: 1px solid #e0e0e0;
+            margin-top: 50px;
+        }
+        
+        .tab-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 16px rgba(0, 0, 0, 0.15);
+        }
+        
+        .tab-card-header {
+            background-color: #0b6cb8;
+            color: white;
+            padding: 15px 20px;
+            font-size: 18px;
+            font-weight: bold;
+            border-bottom: 2px solid #0d5a96;
+            display: flex;
+            align-items: center;
+        }
+        
+        .tab-card-body {
+            padding: 20px;
+            height: calc(100% - 80px);
+            display: flex;
+            flex-direction: column;
+        }
+        
+        .card-content-wrapper {
+            display: flex;
+            height: 100%;
+        }
+        
+        .card-year {
+            width: 80px;
+            display: flex;
+            flex-direction: column;
+            margin-right: 20px;
+        }
+        
+        .year-red-bg {
+            width: 80px;
+            height: 30px;
+            background-color: #0066cc;
+            margin-bottom: 1px;
+        }
+        
+        .year-text {
+            width: 80px;
+            height: 30px;
+            background-color: #f0f0f0;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 14px;
+            font-weight: bold;
+            color: #333;
+        }
+        
+        .card-content {
+            flex: 1;
+        }
+        .cd1 {
+            padding-bottom: 20px;
+        }
+        .cd1 p {
+            font-size: 14px;
+            display: -webkit-box;
+            -webkit-line-clamp: 10; 
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+            text-overflow: ellipsis;
+            line-height: 1.5; 
+        }
+        .card-content h3 {
+            margin-top: 0;
+            margin-bottom: 15px;
+            color: #333;
+            font-size: 18px;
+        }
+        
+        .card-content p {
+            margin: 0 0 10px 0;
+            line-height: 1.6;
+            color: #666;
+            text-align: justify;
+        }
+        
+        .card-actions {
+            margin-top: auto;
+            text-align: right;
+        }
+        
+        .card-btn {
+            background-color: #0b6cb8;
+            color: white;
+            border: none;
+            padding: 8px 16px;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background-color 0.3s ease;
+            margin-left: auto;
+        }
+        
+        .card-btn:hover {
+            color: #f40;
+        }
+
+        .header-bar {
+            background-color: #f0f0f0;
+            border-bottom: 1px solid #ddd;
+        }
+        
+        .header-content {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px 20px;
+            display: flex;
+            align-items: center;
+        }
+        
+        .header-logo {
+            margin-right: 30px;
+        }
+        
+        .header-logo img {
+            height: 50px;
+            vertical-align: middle;
+        }
+        
+        .header-title h1 {
+            margin: 0;
+            font-size: 20px;
+            color: #333;
+            font-weight: normal;
+            line-height: 1.4;
+        }
+
+        /* 头部样式 */
+        .header {
+            margin: 20px auto;
+            width: 980px;
+        }
+
+        .fl {
+            float: left;
+        }
+
+     
+        .tab-container {
+            width: 100%;
+            margin-bottom: 0;
+        }
+
+        .tab-menu {
+            display: flex;
+            width: 1200px;
+            margin: 0 auto;
+            background-color: #0b6cb8;
+            overflow: hidden;
+        }
+
+        .tab-item {
+            flex: 1;
+            text-align: center;
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            color: white;
+            font-weight: bold;
+            border: none;
+        }
+        
+        /* 面包屑导航样式 */
+        .breadcrumb {
+            width: 980px;
+            margin: 15px auto;
+            font-size: 14px;
+            color: #666;
+        }
+        
+        .breadcrumb a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        
+        .breadcrumb a:hover {
+            text-decoration: underline;
+        }
+
+        .tab-item:hover {
+            background-color: #0d5a96;
+            color: white;
+        }
+
+        .tab-item.active {
+            background-color: #0d5a96;
+            color: white;
+        }
+
+        .tab-content {
+            width: 1200px;
+            margin: 0 auto;
+            min-height: 300px;
+        }
+
+        .tab-panel {
+            line-height: 1.6;
+            background: white;
+        }
+
+        /* 轮播图样式 */
+        .swiper-container {
+            width: 100%;
+            height: 400px;
+        }
+
+        .swiper-slide {
+            position: relative;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .slide-image {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1024px) {
+            .header,
+            .tab-menu,
+            .tab-content {
+                width: 90%;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .swiper-container {
+                height: 250px;
+            }
+
+            .tab-item {
+                padding: 10px;
+                font-size: 14px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            .swiper-container {
+                height: 200px;
+                margin-top: 0px !important;
+            }
+
+            .tab-menu {
+                flex-direction: column;
+            }
+
+            .tab-item {
+                border-right: none;
+                border-bottom: 1px solid #ddd;
+            }
+
+            .tab-item:last-child {
+                border-bottom: none;
+            }
+        }
+        .pdfdiv {
+            width: 1200px;
+            margin: 0 auto;
+        }
+        
+        /* PDF展示样式 */
+        .pdf-container {
+            width: 100%;
+            height: calc(100vh - 250px);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            position: relative;
+            box-sizing: border-box;
+        }
+        
+        .pdf-embed {
+            width: 100%;
+            height: 100%;
+            border: 1px solid #ddd;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+        
+        .pdf-error {
+            position: absolute;
+            text-align: center;
+            color: #666;
+            font-size: 16px;
+        }
+        
+        .pdf-error a {
+            color: #0066cc;
+            text-decoration: none;
+        }
+        
+        .pdf-error a:hover {
+            text-decoration: underline;
+        }
+        
+        /* 响应式调整 - PDF容器 */
+        @media (max-width: 1024px) {
+            .pdf-container {
+                height: calc(100vh - 120px);
+                padding: 15px;
+            }
+        }
+        
+        @media (max-width: 768px) {
+            .pdf-container {
+                height: calc(100vh - 100px);
+                padding: 10px;
+            }
+        }
+        
+        @media (max-width: 480px) {
+            .pdf-container {
+                height: calc(100vh - 80px);
+                padding: 5px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 头部区域 -->
+        <!-- <div class=" cleafix" style="text-align: center;    width: 1200px;
+    margin: 0 auto;">
+            <div style="text-align: center;">
+                <a   href="index.htm" title="计算机与信息学院2020"><img src="image/logo.jpg" /></a>
+            </div>
+        </div> -->
+
+        <!-- Tab导航栏 -->
+        <div class="tab-container">
+            <div class="tab-menu">
+                <div 
+                    v-for="tab in tabs" 
+                    :key="tab.id"
+                    :class="['tab-item', { 'active': activeTab === tab.id }]"
+                    @click="switchTab(tab.id)"
+                >
+                    {{ tab.name }}
+                </div>
+            </div>
+        </div>
+
+
+        
+        <!-- Tab内容区域 -->
+        <div class="tab-content" v-if="activeTab === 1">
+            <div class="tab-panel">
+                
+              
+                 <div class="text-center    py-6" style="margin-top: 20px;">
+                <h2 class="text-lg md:text-xl lg:text-2xl font-semibold text-aqnuBlue leading-relaxed">
+                    扎根老区 服务需求：大别山区域高校信息类研究生培养模式创新实践
+                </h2>
+                <!-- <p class="text-gray-500 mt-3 text-sm">安徽省研究生教学成果奖申报项目 | 推荐序号：72001</p> -->
+            </div>
+                
+                <div class="container mx-auto px-4 py-8">
+                
+                    <section class="aqnu-section">
+                        <h3 class="aqnu-title">
+                            <i class="fa fa-book mr-2"></i>项目概况
+                        </h3>
+                        <div class="bg-white rounded-lg shadow-sm p-6">
+                            <p class="text-gray-700 leading-relaxed">
+                                面向国家"振兴"与"数字中国"双重战略，大别山革命老区传统产业（农业、旅游、制造业）的数字化转型、智能化升级以及新兴数字产业布局，急需一支既懂前沿信息技术又能扎根本土的高层次人才队伍，而传统研究生培养长期陷于"培养重理论、产业缺场景、思政轻落地"的三重断裂，导致知识链与产业链脱节，能力链与创新链错位，价值链与使命链悬浮。本成果以大别山革命老区特色资源与产业需求为原点、打造"知识为根、能力为体、素质为魂"的创新培养理念，建立以"扎根老区 服务需求"为导向的大别山区域高校信息类研究生培养新范式。
+                            </p>
+                        </div>
+                    </section>
+
+                 
+                    <section class="aqnu-section">
+                        <h3 class="aqnu-title">
+                            <i class="fa fa-lightbulb-o mr-2"></i>核心创新
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <div class="bg-white rounded-lg shadow-sm p-5 border-l-4 border-aqnuBlue hover:shadow-md transition-shadow">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 rounded-full bg-aqnuBlue/10 flex items-center justify-center text-aqnuBlue mr-3">
+                                        <i class="fa fa-rocket"></i>
+                                    </div>
+                                    <h4 class="font-semibold">创新理念</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">提出"知识为根、能力为体、素质为魂"三位一体培养理念，构建老区需求导向的信息类研究生培养新范式</p>
+                            </div>
+                            <div class="bg-white rounded-lg shadow-sm p-5 border-l-4 border-aqnuBlue hover:shadow-md transition-shadow">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 rounded-full bg-aqnuBlue/10 flex items-center justify-center text-aqnuBlue mr-3">
+                                        <i class="fa fa-cogs"></i>
+                                    </div>
+                                    <h4 class="font-semibold">创新模式</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">建立"高校-政府-企业-社区"协同育人机制，打造"大别山数字产业学院"等4个特色实践平台</p>
+                            </div>
+                            <div class="bg-white rounded-lg shadow-sm p-5 border-l-4 border-aqnuBlue hover:shadow-md transition-shadow">
+                                <div class="flex items-center mb-3">
+                                    <div class="w-10 h-10 rounded-full bg-aqnuBlue/10 flex items-center justify-center text-aqnuBlue mr-3">
+                                        <i class="fa fa-graduation-cap"></i>
+                                    </div>
+                                    <h4 class="font-semibold">创新体系</h4>
+                                </div>
+                                <p class="text-gray-600 text-sm">构建"红色铸魂、蓝色赋能、绿色实践"三维度课程体系，实施"导师团队+项目驱动"培养模式</p>
+                            </div>
+                        </div>
+                    </section>
+
+                 
+                    <section class="aqnu-section">
+                        <h3 class="aqnu-title">
+                            <i class="fa fa-line-chart mr-2"></i>实施成效
+                        </h3>
+                        
+                        <!-- 成效数据统计 -->
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4 mb-8">
+                            <div class="stat-card">
+                                <div class="stat-number">120+</div>
+                                <div class="stat-label">培养研究生数量</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">36</div>
+                                <div class="stat-label">获得省级以上学科竞赛奖项</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">18</div>
+                                <div class="stat-label">服务地方企业数量</div>
+                            </div>
+                            <div class="stat-card">
+                                <div class="stat-number">12</div>
+                                <div class="stat-label">共建产学研合作基地</div>
+                            </div>
+                        </div>
+                        
+                        <!-- 成效分类展示 -->
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <!-- 研究生培养质量 -->
+                            <div class="bg-white rounded-lg shadow-sm p-6">
+                                <h4 class="font-semibold text-aqnuBlue mb-4">研究生培养质量</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fa fa-check text-aqnuBlue mt-1 mr-2"></i>
+                                        <span>毕业生就业率达100%，其中85%以上在大别山区域就业创业</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-check text-aqnuBlue mt-1 mr-2"></i>
+                                        <span>研究生发表高水平学术论文50余篇，授权发明专利15项</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-check text-aqnuBlue mt-1 mr-2"></i>
+                                        <span>3名研究生获"安徽省优秀研究生"称号，5名获校"优秀毕业生"称号</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            
+                            <!-- 区域产业服务 -->
+                            <div class="bg-white rounded-lg shadow-sm p-6">
+                                <h4 class="font-semibold text-aqnuBlue mb-4">区域产业服务</h4>
+                                <ul class="space-y-3">
+                                    <li class="flex items-start">
+                                        <i class="fa fa-check text-aqnuBlue mt-1 mr-2"></i>
+                                        <span>为大别山区20余家企业提供技术咨询和产品研发服务</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-check text-aqnuBlue mt-1 mr-2"></i>
+                                        <span>开发"智慧农业"、"红色旅游"等系列信息平台10余个</span>
+                                    </li>
+                                    <li class="flex items-start">
+                                        <i class="fa fa-check text-aqnuBlue mt-1 mr-2"></i>
+                                        <span>举办大别山研究生教育论坛，推动校地协同发展</span>
+                                    </li>
+                                </ul>
+                            </div>
+                        </div>
+                    </section>
+
+                    <!-- 相关动态与机构 -->
+                    <section class="aqnu-section">
+                        <h3 class="aqnu-title">
+                            <i class="fa fa-calendar-check-o mr-2"></i>相关动态
+                        </h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+                            <!-- 左侧：重点活动 -->
+                            <div>
+                                <h4 class="font-semibold text-aqnuBlue mb-4 flex items-center">
+                                    <i class="fa fa-list-alt mr-2"></i>近期活动
+                                </h4>
+                                <ul class="space-y-3 text-sm">
+                                    <li class="flex">
+                                        <i class="fa fa-circle text-aqnuBlue text-xs mt-1.5 mr-2"></i>
+                                        <span>第十一届安徽省大学生课外学术科技作品竞赛（2025.06）</span>
+                                    </li>
+                                    <li class="flex">
+                                        <i class="fa fa-circle text-aqnuBlue text-xs mt-1.5 mr-2"></i>
+                                        <span>全国高校AI大赛-大模型应用赛道（2025.07）</span>
+                                    </li>
+                                    <li class="flex">
+                                        <i class="fa fa-circle text-aqnuBlue text-xs mt-1.5 mr-2"></i>
+                                        <span>第一届大别山研究生教育高质量发展论坛（2023.10）</span>
+                                    </li>
+                                    <li class="flex">
+                                        <i class="fa fa-circle text-aqnuBlue text-xs mt-1.5 mr-2"></i>
+                                        <span>服务大别山革命老区高质量发展座谈会（2024.05）</span>
+                                    </li>
+                                </ul>
+                            </div>
+                            <!-- 右侧：主办与协同机构 -->
+                            <div>
+                                <h4 class="font-semibold text-aqnuBlue mb-4 flex items-center">
+                                    <i class="fa fa-building-o mr-2"></i>参与机构
+                                </h4>
+                                <!-- 主办单位 -->
+                                <div class="mb-5">
+                                    <h5 class="text-xs text-gray-500 uppercase mb-2">主办单位</h5>
+                                    <ul class="space-y-2 text-sm">
+                                        <li class="flex items-center">
+                                            <i class="fa fa-university text-aqnuBlue mr-2"></i>
+                                            <span>安庆师范大学 计算机与信息学院</span>
+                                        </li>
+                                        <li class="flex items-center">
+                                            <i class="fa fa-university text-aqnuBlue mr-2"></i>
+                                            <span>安庆师范大学 研究生院</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                                
+                                <div>
+                                    <h5 class="text-xs text-gray-500 uppercase mb-2">成果推广高校</h5>
+                                    <ul class="space-y-2 text-sm">
+                                        <li class="flex items-center">
+                                            <i class="fa fa-graduation-cap text-aqnuBlue mr-2"></i>
+                                            <span>安徽大学、安徽理工大学</span>
+                                        </li>
+                                        <li class="flex items-center">
+                                            <i class="fa fa-graduation-cap text-aqnuBlue mr-2"></i>
+                                            <span>江西财经大学、安徽科技学院</span>
+                                        </li>
+                                    </ul>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                  
+                    <section class="aqnu-section">
+                        <h3 class="aqnu-title">
+                            <i class="fa fa-user-circle-o mr-2"></i>核心团队
+                        </h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 lg:grid-cols-5 gap-4">
+                           
+                            <div v-for="(person, index) in teachlist" :key="index" class="text-center">
+                                <a v-if="person.href && person.href.trim() !== ''" :href="person.href" target="_blank" class="cursor-pointer hover:opacity-80 transition-opacity">
+                                    <div class="w-16 h-16 rounded-full bg-aqnuBlue/10 flex items-center justify-center text-aqnuBlue mx-auto mb-2">
+                                        <i class="fa fa-user text-xl"></i>
+                                    </div>
+                                </a>
+                                <div v-else class="w-16 h-16 rounded-full bg-aqnuBlue/10 flex items-center justify-center text-aqnuBlue mx-auto mb-2">
+                                    <i class="fa fa-user text-xl"></i>
+                                </div>
+                                <h4 class="font-semibold text-sm">{{ person.name }}</h4>
+                                <p class="text-xs text-gray-500">{{ index === 0 ? '主持人/教授' : person.pos }}</p>
+                            </div>
+                        </div>
+                         
+                    </section>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="activeTab === 2" class="tab-panel pdfdiv">
+            <div class="pdf-container">
+                <embed 
+                    :src="pdfUrl[0]" 
+                    type="application/pdf" 
+                    class="pdf-embed"
+                    @error="handlePdfError"
+                >
+                <div v-if="pdfError" class="pdf-error">
+                    无法加载PDF文件，请<a href="#" @click="downloadPdf(0)">点击下载</a>
+                </div>
+            </div>
+        </div>
+
+        <div v-if="activeTab === 3" class="tab-panel pdfdiv">
+            <div class="pdf-container">
+                <embed 
+                    :src="pdfUrl[1]" 
+                    type="application/pdf" 
+                    class="pdf-embed"
+                    @error="handlePdfError"
+                >
+                <div v-if="pdfError" class="pdf-error">
+                    无法加载PDF文件，请<a href="#" @click="downloadPdf(1)">点击下载</a>
+                </div>
+            </div>
+        </div>
+        
+       
+         <!-- 底部固定信息 - 滚动到底部才显示 -->
+         <div v-if="showFooter||activeTab===2||activeTab===3" class="text-center border-t border-b border-gray-200 bg-white z-50" style="position: fixed;bottom: 0;left: 0;right: 0; height: 40px;     padding-top: 1rem;
+    padding-bottom: 1rem; transition: opacity 0.3s ease;" >
+                <p class="text-gray-500  text-sm">安徽省研究生教学成果奖申报项目 | 推荐序号：72001</p>
+            </div>
+    </div>
+
+    <script>
+        // 创建 Vue 实例
+        const app = new Vue({
+            el: '#app',
+            data: {
+                slides: [
+                    {
+                        id: 1,
+                        image: './image/banner04.png'
+                    },
+                    {
+                        id: 2, 
+                        image: './image/shuanglonghu_fuben.jpg'
+                    },
+                ],
+                swiperInstance: null,
+              
+                activeTab: 1,
+                tabs: [
+                    { id: 1, name: '首页' },
+                    { id: 2, name: '支撑材料' },
+                    { id: 3, name: '教学成果'},
+                ],
+                cradlist:[
+                    {
+                        id: 1,
+                        name: '成果名称' },
+                    {
+                        id: 2,
+                        name: '成果完成人介绍' },
+                    {
+                        id: 3,
+                        name: '主要完成单位情况'},
+                ],
+                teachlist:[
+                    {name:'刘德阳','pos':'教授','href':'https://jsjxy.aqnu.edu.cn/info/1191/13269.htm'},
+                    {name:'汪文明','pos':'副教授','href':'https://jsjxy.aqnu.edu.cn/info/1201/13029.htm'},
+                    {name:'陈义仁','pos':'副教授','href':'https://jsjxy.aqnu.edu.cn/info/1241/13309.htm'},
+                    {name:'蒋玉娥','pos':'副教授','href':'https://jsjxy.aqnu.edu.cn/info/1201/13359.htm'},
+                    {name:'王远志','pos':'教授','href':'https://jsjxy.aqnu.edu.cn/xygk/xrld.htm'},
+                    {name:'张友志','pos':'教授','href':'https://jsjxy.aqnu.edu.cn/info/1231/15349.htm'},
+                    {name:'郑馨','pos':'副教授','href':'https://jsjxy.aqnu.edu.cn/content.jsp?urltype=news.NewsContentUrl&wbtreeid=1211&wbnewsid=12349&r=4701B09D-A4E2-4963-A7A4-7D30CE1C150B'},
+                    {name:'艾列富','pos':'教授','href':'https://jsjxy.aqnu.edu.cn/info/1191/13209.htm'},
+                    {name:'李俊','pos':'一级演员','href':''},
+                    {name:'汪洋','pos':'教授','href':'https://jsjxy.aqnu.edu.cn/szdw/sjkxydsjjys.htm#'},
+                    {name:'王广军','pos':'副教授','href':'https://jsjxy.aqnu.edu.cn/info/1241/13299.htm'}
+                ],
+               
+                pdfUrl:['./note/support.pdf','./note/result.pdf'],
+                pdfError: false,
+                showFooter: false, // 控制底部固定区域的显示/隐藏
+            },
+            mounted() {
+                // 在 Vue 实例挂载后初始化 Swiper
+                this.initSwiper();
+                
+                // 添加滚动事件监听
+                window.addEventListener('scroll', this.handleScroll);
+                // 初始检查滚动位置
+                this.checkScrollPosition();
+            },
+            methods: {
+                handleClick(url) {
+                    window.open(url, '_blank');
+                },
+                switchTab(tabId) {
+                    this.activeTab = tabId;
+                  
+                    this.pdfError = false;
+                },
+                
+                handlePdfError() {
+                    this.pdfError = true;
+                },
+                
+                downloadPdf(index) {
+                    window.open(this.pdfUrl[index], '_blank');
+                },
+                initSwiper() {
+                    this.swiperInstance = new Swiper('.swiper-container', {
+                        
+                        autoplay: {
+                            delay: 3000,
+                            disableOnInteraction: false
+                        },
+                     
+                        loop: true,
+                    
+                        pagination: {
+                            el: '.swiper-pagination',
+                            clickable: true
+                        },
+                        
+                        navigation: {
+                            nextEl: '.swiper-button-next',
+                            prevEl: '.swiper-button-prev'
+                        },
+                    
+                        breakpoints: {
+                            640: {
+                                slidesPerView: 1
+                            }
+                        }
+                    });
+                },
+            
+                switchTab(tabId) {
+                    this.activeTab = tabId;
+                },
+                
+                // 处理滚动事件
+                handleScroll() {
+                    this.checkScrollPosition();
+                },
+                
+                // 检查滚动位置，判断是否显示底部固定区域
+                checkScrollPosition() {
+                    const scrollTop = window.pageYOffset || document.documentElement.scrollTop;
+                    const scrollHeight = document.documentElement.scrollHeight;
+                    const clientHeight = document.documentElement.clientHeight;
+                    
+                    // 当滚动到底部或接近底部时显示
+                    this.showFooter = (scrollTop + clientHeight >= scrollHeight - 100);
+                }
+            },
+            computed: {
+               
+                currentTabName() {
+                    const tab = this.tabs.find(tab => tab.id === this.activeTab);
+                    return tab ? tab.name : '';
+                }
+            },
+            beforeDestroy() {
+                
+                if (this.swiperInstance) {
+                    this.swiperInstance.destroy();
+                }
+                // 移除滚动事件监听
+                window.removeEventListener('scroll', this.handleScroll);
+            }
+        });
+    </script>
+</body>
+</html>
